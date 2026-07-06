@@ -1,55 +1,66 @@
 <!DOCTYPE html>
 <html lang="ja">
-
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>NeverNote</title>
-    <link href="stylesheet.css" rel="stylesheet" type="text/css"></link>
-    <script src="https://ajax.googleapis.com/ajax/libs/jquery/1.11.1/jquery.min.js"></script>
-
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231a7f4e'/%3E%3Ctext x='16' y='23' font-size='18' font-family='sans-serif' font-weight='bold' fill='white' text-anchor='middle'%3EN%3C/text%3E%3C/svg%3E">
+    <link href="stylesheet.css" rel="stylesheet">
 </head>
+<body>
 
-<body>    
-<h2>NeverNote</h2>
+<header class="topbar">
+    <h1 class="brand"><span class="brand-mark">N</span>NeverNote</h1>
+    <nav class="books" id="books" aria-label="ノートブック"></nav>
+</header>
 
-<div class="link">
-    <input type="button" value="Search" onclick="window.open('search.html')">
-</div>
-</div>
+<main class="layout">
 
+    <!-- 新規メモ -->
+    <section class="card compose">
+        <h2 class="card-title">新しいメモ</h2>
+        <form id="compose-form">
+            <textarea id="compose-content" placeholder="メモを書く…" rows="4"></textarea>
+            <div class="compose-row">
+                <input type="text" id="compose-tags" placeholder="タグ（空白区切り）">
+                <label class="file-btn">
+                    <input type="file" id="compose-image" accept="image/*">
+                    <span id="compose-image-label">画像を添付</span>
+                </label>
+            </div>
+            <div class="compose-row compose-actions">
+                <button type="button" class="btn ghost" id="compose-reset">クリア</button>
+                <button type="submit" class="btn primary">保存</button>
+            </div>
+        </form>
+    </section>
 
-<form action="http://localhost:5000/cgi-bin/main.py" method="post" target="frame">
-    <div class="form">
-        Tag：<input type="text" id="name" name="name" size=35 value="">
-        Image：
-        <input type="file" id="img" name="img_path" accept="image/*" style="display:none" onchange="if(this.value != '') 
-                $('#check').prop('checked',true);">
-        <input type="button" value="select_files" onclick="$('#img').click();">    
-        <input type="checkbox" id="check" onclick="this.click()">
-        <input type="submit" id="submit" style="display:none">
-        <input type="button" value="exec" onclick="$('#submit').click(); $('#img').prop('value',null); $('#contents').prop('value',''); $('#check').prop('checked',false);">
-        <input type="button" value="reset" onclick="$('#img').prop('value',null); $('#contents').prop('value',''); $('#check').prop('checked',false);">
-    </div>
-    
-    <textarea id="contents" name="contents"></textarea>
-    
-    <div class="file">
-        Notes：
-        <input type="radio" name="file" value="text/note1.txt" checked="checked">note1
-        <input type="radio" name="file" value="text/note2.txt">note2
-        <input type="radio" name="file" value="text/note3.txt">note3
-        
-    </div>
-    
-</form>
+    <!-- 検索・フィルタ -->
+    <section class="card search">
+        <div class="search-row">
+            <input type="search" id="search-input" placeholder="検索（空白区切りで複数キーワード）">
+            <div class="seg" role="radiogroup" aria-label="検索モード">
+                <label><input type="radio" name="mode" value="and" checked><span>AND</span></label>
+                <label><input type="radio" name="mode" value="or"><span>OR</span></label>
+            </div>
+        </div>
+        <div class="search-row filters">
+            <label class="chip"><input type="checkbox" id="filter-img"><span>画像あり</span></label>
+            <label class="chip"><input type="checkbox" id="filter-bookmark"><span>★ ブックマーク</span></label>
+            <label class="chip"><input type="checkbox" id="filter-reverse"><span>古い順</span></label>
+            <button type="button" class="btn ghost small" id="shuffle-btn">シャッフル10件</button>
+            <button type="button" class="btn ghost small" id="clear-bookmarks-btn">★を全解除</button>
+            <span class="hit-count" id="hit-count"></span>
+        </div>
+    </section>
 
+    <!-- メモ一覧 -->
+    <section id="notes" class="notes" aria-live="polite"></section>
 
-<iframe src="http://localhost:5000/cgi-bin/main.py" name="frame" height=700 width=900>
-</iframe>
+</main>
 
+<div class="toast" id="toast" role="status"></div>
 
+<script src="script.js"></script>
 </body>
 </html>
-  
-
-    

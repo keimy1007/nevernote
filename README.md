@@ -1,26 +1,31 @@
-# how to use
+# NeverNote
 
+シンプルなメモアプリ。Python 標準ライブラリだけで動きます（追加インストール不要）。
 
-# useful commands for searching
-**all** : show all articles
+## 起動方法
 
-**img** : show articles with image
+```sh
+python3 server.py
+```
 
-**rm + "article number"** : delete the article
+ブラウザで http://localhost:5000 を開く。
 
-**¥ + "article number"** : bookmark the article
+## 機能
 
-**¥¥** : delete all bookmarks
+- **3つのノートブック**（note1 / note2 / note3）をタブで切り替え
+- **メモの作成**：本文・タグ（空白区切りで複数）・画像添付
+- **検索**：キーワードを空白区切りで複数指定、AND / OR 切り替え、リアルタイム絞り込み
+- **フィルタ**：画像ありのみ / ブックマークのみ / 古い順
+- **シャッフル**：表示中のメモからランダムに10件表示（復習用）
+- **ブックマーク**：★ボタンで付け外し、「★を全解除」で一括解除
+- **削除**：✕ボタンでメモを削除（添付画像も一緒に削除されます）
+- タグをクリックするとそのタグで検索できます
 
-**URL_of_image** : delete the image
+## データの保存場所
 
-# requirement
-datetime
+- メモ本体：`data/note1.json` などの JSON ファイル
+- 添付画像：`image/` フォルダ
 
-os
+## 旧バージョン
 
-random
-
-cgi 
-
-cgitb
+リニューアル前（CGI 版）のファイル一式は `backup/original_20260706/` に保存してあります。

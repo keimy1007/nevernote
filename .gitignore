@@ -1,0 +1,5 @@
+# ユーザーデータはコミットしない
+data/*.json
+image/*
+!image/.gitkeep
+__pycache__/
