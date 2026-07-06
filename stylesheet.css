@@ -61,7 +61,54 @@ body {
     font-size: 18px;
 }
 
+.hidden { display: none !important; }
+
 .books { display: flex; gap: 6px; }
+
+.user-area {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.user-chip {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--accent);
+    background: var(--accent-soft);
+    padding: 4px 14px;
+    border-radius: 999px;
+}
+
+/* ---- auth ---- */
+.auth-layout {
+    max-width: 420px;
+    padding-top: 64px;
+}
+
+.auth-card input {
+    width: 100%;
+    padding: 10px 14px;
+    margin-bottom: 10px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font: inherit;
+    background: var(--bg);
+}
+
+.auth-card input:focus {
+    outline: 2px solid var(--accent);
+    outline-offset: -1px;
+    background: var(--surface);
+}
+
+.auth-error {
+    min-height: 1.2em;
+    margin: 0 0 4px;
+    font-size: 13px;
+    color: var(--danger);
+}
 
 .book-tab {
     border: 1px solid transparent;

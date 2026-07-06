@@ -4,6 +4,7 @@
 
     const BOOKS = ["note1", "note2", "note3"];
     const state = {
+        user: null,
         book: localStorage.getItem("nevernote.book") || "note1",
         notes: [],
         shuffled: null, // シャッフル結果(id順の配列)。null なら通常表示
@@ -25,8 +26,19 @@
     async function api(path, options) {
         const res = await fetch(path, options);
         const data = await res.json().catch(() => ({}));
-        if (!res.ok) throw new Error(data.error || res.statusText);
+        if (!res.ok) {
+            if (res.status === 401 && state.user) showAuth(); // セッション切れ
+            throw new Error(data.error || res.statusText);
+        }
         return data;
+    }
+
+    function postJSON(path, body, method = "POST") {
+        return api(path, {
+            method,
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(body),
+        });
     }
 
     async function loadNotes() {
@@ -34,6 +46,59 @@
         state.notes = data.notes;
         render();
     }
+
+    // ---- auth ---------------------------------------------------------
+    function showAuth() {
+        state.user = null;
+        $("#auth").classList.remove("hidden");
+        $("#app").classList.add("hidden");
+        $("#books").classList.add("hidden");
+        $("#user-area").classList.add("hidden");
+        $("#auth-user").focus();
+    }
+
+    function showApp() {
+        $("#auth").classList.add("hidden");
+        $("#app").classList.remove("hidden");
+        $("#books").classList.remove("hidden");
+        $("#user-area").classList.remove("hidden");
+        $("#user-name").textContent = state.user;
+        $("#auth-error").textContent = "";
+        $("#auth-form").reset();
+    }
+
+    async function authenticate(path) {
+        const username = $("#auth-user").value.trim();
+        const password = $("#auth-pass").value;
+        if (!username || !password) {
+            $("#auth-error").textContent = "ユーザー名とパスワードを入力してください";
+            return;
+        }
+        try {
+            const data = await postJSON(path, { username, password });
+            state.user = data.user;
+            state.shuffled = null;
+            showApp();
+            renderBooks();
+            await loadNotes();
+            toast(path === "/api/register" ? "アカウントを作成しました" : "ログインしました");
+        } catch (e) {
+            $("#auth-error").textContent = e.message;
+        }
+    }
+
+    $("#auth-form").addEventListener("submit", (e) => {
+        e.preventDefault();
+        authenticate("/api/login");
+    });
+    $("#register-btn").addEventListener("click", () => authenticate("/api/register"));
+
+    $("#logout-btn").addEventListener("click", async () => {
+        try { await postJSON("/api/logout", {}); } catch { /* 失敗しても画面は戻す */ }
+        state.notes = [];
+        showAuth();
+        toast("ログアウトしました");
+    });
 
     // ---- notebook tabs ----------------------------------------------
     function renderBooks() {
@@ -151,11 +216,9 @@
             star.title = "ブックマーク";
             star.addEventListener("click", async () => {
                 try {
-                    const updated = await api(`/api/notes/${note.id}`, {
-                        method: "PATCH",
-                        headers: { "Content-Type": "application/json" },
-                        body: JSON.stringify({ book: state.book, bookmarked: !note.bookmarked }),
-                    });
+                    const updated = await postJSON(`/api/notes/${note.id}`, {
+                        book: state.book, bookmarked: !note.bookmarked,
+                    }, "PATCH");
                     note.bookmarked = updated.bookmarked;
                     render();
                 } catch (e) { toast(e.message); }
@@ -237,11 +300,7 @@
                 content,
             };
             if (file) body.image = await readImage(file);
-            const note = await api("/api/notes", {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify(body),
-            });
+            const note = await postJSON("/api/notes", body);
             state.notes.push(note);
             state.shuffled = null;
             resetCompose();
@@ -274,11 +333,7 @@
     $("#clear-bookmarks-btn").addEventListener("click", async () => {
         if (!confirm("このノートブックのブックマークを全て解除しますか？")) return;
         try {
-            await api("/api/bookmarks/clear", {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ book: state.book }),
-            });
+            await postJSON("/api/bookmarks/clear", { book: state.book });
             for (const note of state.notes) note.bookmarked = false;
             render();
             toast("ブックマークを解除しました");
@@ -286,6 +341,15 @@
     });
 
     // ---- init -----------------------------------------------------------
-    renderBooks();
-    loadNotes().catch((e) => toast("読み込みに失敗しました: " + e.message));
+    (async () => {
+        try {
+            const data = await api("/api/me");
+            state.user = data.user;
+            showApp();
+            renderBooks();
+            await loadNotes();
+        } catch {
+            showAuth();
+        }
+    })();
 })();

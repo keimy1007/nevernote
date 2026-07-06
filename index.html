@@ -11,10 +11,32 @@
 
 <header class="topbar">
     <h1 class="brand"><span class="brand-mark">N</span>NeverNote</h1>
-    <nav class="books" id="books" aria-label="ノートブック"></nav>
+    <nav class="books hidden" id="books" aria-label="ノートブック"></nav>
+    <div class="user-area hidden" id="user-area">
+        <span class="user-chip" id="user-name"></span>
+        <button type="button" class="btn ghost small" id="logout-btn">ログアウト</button>
+    </div>
 </header>
 
-<main class="layout">
+<!-- ログイン / 新規登録 -->
+<main class="layout auth-layout hidden" id="auth">
+    <section class="card auth-card">
+        <h2 class="card-title">ログイン / 新規登録</h2>
+        <form id="auth-form">
+            <input type="text" id="auth-user" placeholder="ユーザー名（英数字・-・_）"
+                   autocomplete="username" maxlength="32">
+            <input type="password" id="auth-pass" placeholder="パスワード（4文字以上）"
+                   autocomplete="current-password">
+            <p class="auth-error" id="auth-error"></p>
+            <div class="compose-row compose-actions">
+                <button type="button" class="btn ghost" id="register-btn">新規登録</button>
+                <button type="submit" class="btn primary">ログイン</button>
+            </div>
+        </form>
+    </section>
+</main>
+
+<main class="layout hidden" id="app">
 
     <!-- 新規メモ -->
     <section class="card compose">
