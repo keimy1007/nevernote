@@ -75,7 +75,9 @@
             return;
         }
         try {
-            const data = await postJSON(path, { username, password });
+            const body = { username, password };
+            if (path === "/api/register") body.invite = $("#auth-invite").value.trim();
+            const data = await postJSON(path, body);
             state.user = data.user;
             state.shuffled = null;
             showApp();
@@ -342,6 +344,10 @@
 
     // ---- init -----------------------------------------------------------
     (async () => {
+        try {
+            const cfg = await api("/api/config");
+            if (cfg.invite_required) $("#auth-invite").classList.remove("hidden");
+        } catch { /* 旧サーバーでも動くように無視 */ }
         try {
             const data = await api("/api/me");
             state.user = data.user;

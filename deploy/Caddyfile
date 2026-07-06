@@ -1,0 +1,8 @@
+# Caddy 設定（方法B: DuckDNS + Caddy 用）
+# 配置例: sudo cp deploy/Caddyfile /etc/caddy/Caddyfile
+# ※ ドメイン名は自分の DuckDNS サブドメインに変更すること
+# Caddy が Let's Encrypt の証明書を自動取得・自動更新してくれる
+
+yourname.duckdns.org {
+    reverse_proxy 127.0.0.1:5000
+}

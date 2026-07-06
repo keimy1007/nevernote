@@ -1,0 +1,24 @@
+# NeverNote systemd ユニット
+# 配置例: sudo cp deploy/nevernote.service /etc/systemd/system/
+# ※ User と WorkingDirectory / ExecStart のパスは自分の環境に合わせて変更すること
+[Unit]
+Description=NeverNote memo app
+After=network.target
+
+[Service]
+Type=simple
+User=YOUR_LINUX_USER
+WorkingDirectory=/home/YOUR_LINUX_USER/nevernote
+ExecStart=/usr/bin/python3 /home/YOUR_LINUX_USER/nevernote/server.py
+Restart=on-failure
+RestartSec=3
+
+# リバースプロキシ(Caddy / cloudflared)の背後で動かすので localhost のみ待ち受け
+Environment=HOST=127.0.0.1
+Environment=PORT=5000
+Environment=NEVERNOTE_TRUST_PROXY=1
+# 新規登録を招待制にする（公開時は必ず設定を推奨。値は好きな文字列に変える）
+Environment=NEVERNOTE_INVITE_CODE=CHANGE_ME
+
+[Install]
+WantedBy=multi-user.target
