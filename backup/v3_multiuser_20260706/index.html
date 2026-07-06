@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>NeverNote</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231a7f4e'/%3E%3Ctext x='16' y='23' font-size='18' font-family='sans-serif' font-weight='bold' fill='white' text-anchor='middle'%3EN%3C/text%3E%3C/svg%3E">
+    <link href="stylesheet.css" rel="stylesheet">
+</head>
+<body>
+
+<header class="topbar">
+    <h1 class="brand"><span class="brand-mark">N</span>NeverNote</h1>
+    <nav class="books hidden" id="books" aria-label="ノートブック"></nav>
+    <div class="user-area hidden" id="user-area">
+        <span class="user-chip" id="user-name"></span>
+        <button type="button" class="btn ghost small" id="logout-btn">ログアウト</button>
+    </div>
+</header>
+
+<!-- ログイン / 新規登録 -->
+<main class="layout auth-layout hidden" id="auth">
+    <section class="card auth-card">
+        <h2 class="card-title">ログイン / 新規登録</h2>
+        <form id="auth-form">
+            <input type="text" id="auth-user" placeholder="ユーザー名（英数字・-・_）"
+                   autocomplete="username" maxlength="32">
+            <input type="password" id="auth-pass" placeholder="パスワード（4文字以上）"
+                   autocomplete="current-password">
+            <p class="auth-error" id="auth-error"></p>
+            <div class="compose-row compose-actions">
+                <button type="button" class="btn ghost" id="register-btn">新規登録</button>
+                <button type="submit" class="btn primary">ログイン</button>
+            </div>
+        </form>
+    </section>
+</main>
+
+<main class="layout hidden" id="app">
+
+    <!-- 新規メモ -->
+    <section class="card compose">
+        <h2 class="card-title">新しいメモ</h2>
+        <form id="compose-form">
+            <textarea id="compose-content" placeholder="メモを書く…" rows="4"></textarea>
+            <div class="compose-row">
+                <input type="text" id="compose-tags" placeholder="タグ（空白区切り）">
+                <label class="file-btn">
+                    <input type="file" id="compose-image" accept="image/*">
+                    <span id="compose-image-label">画像を添付</span>
+                </label>
+            </div>
+            <div class="compose-row compose-actions">
+                <button type="button" class="btn ghost" id="compose-reset">クリア</button>
+                <button type="submit" class="btn primary">保存</button>
+            </div>
+        </form>
+    </section>
+
+    <!-- 検索・フィルタ -->
+    <section class="card search">
+        <div class="search-row">
+            <input type="search" id="search-input" placeholder="検索（空白区切りで複数キーワード）">
+            <div class="seg" role="radiogroup" aria-label="検索モード">
+                <label><input type="radio" name="mode" value="and" checked><span>AND</span></label>
+                <label><input type="radio" name="mode" value="or"><span>OR</span></label>
+            </div>
+        </div>
+        <div class="search-row filters">
+            <label class="chip"><input type="checkbox" id="filter-img"><span>画像あり</span></label>
+            <label class="chip"><input type="checkbox" id="filter-bookmark"><span>★ ブックマーク</span></label>
+            <label class="chip"><input type="checkbox" id="filter-reverse"><span>古い順</span></label>
+            <button type="button" class="btn ghost small" id="shuffle-btn">シャッフル10件</button>
+            <button type="button" class="btn ghost small" id="clear-bookmarks-btn">★を全解除</button>
+            <span class="hit-count" id="hit-count"></span>
+        </div>
+    </section>
+
+    <!-- メモ一覧 -->
+    <section id="notes" class="notes" aria-live="polite"></section>
+
+</main>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script src="script.js"></script>
+</body>
+</html>
