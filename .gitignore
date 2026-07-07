@@ -1,0 +1,4 @@
+venv/
+image/
+tunnel.log
+text/*.txt

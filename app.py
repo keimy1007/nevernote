@@ -118,13 +118,11 @@ def notes():
     # HTML定型文
     head = """
         <meta charset="UTF-8">
-        <title>Nevernote</title>
-        <link href="/stylesheet.css" rel="stylesheet" type="text/css"></link>
-        <script src="https://ajax.googleapis.com/ajax/libs/jquery/1.11.1/jquery.min.js"></script>
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>NeverNote</title>
+        <link href="/stylesheet.css" rel="stylesheet">
         """
-    body = """
-        <body name="main" style="background:skyblue ; font-size:15"></body>
-           """
+    body = """<body class="results">"""
 
     # ここから検索アルゴリズム
     # index付加したlinesリストを用意
@@ -171,9 +169,9 @@ def notes():
     # 出力
     out = [head, body]
     total = len(lines); hit = len(anss)
-    out.append("ヒット数：" + str(hit) + " / " + str(total))
+    out.append('<div class="hits">ヒット数 ' + str(hit) + " / " + str(total) + "</div>")
     cnt = 1
-    for ans in anss: out.append("<hr> <a>" + str(cnt) + "/" + str(hit) + "</a> " + ans); cnt += 1
+    for ans in anss: out.append('<div class="note-card"><span class="idx">' + str(cnt) + "/" + str(hit) + "</span>" + ans + "</div>"); cnt += 1
     return "\n".join(out)
 
 

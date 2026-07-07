@@ -3,53 +3,65 @@
 
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>NeverNote</title>
-    <link href="stylesheet.css" rel="stylesheet" type="text/css"></link>
-    <script src="https://ajax.googleapis.com/ajax/libs/jquery/1.11.1/jquery.min.js"></script>
-
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='%236366f1'/><stop offset='.5' stop-color='%23a855f7'/><stop offset='1' stop-color='%23ec4899'/></linearGradient></defs><rect width='100' height='100' rx='24' fill='url(%23g)'/><text x='50' y='68' font-size='52' font-weight='bold' font-family='sans-serif' fill='white' text-anchor='middle'>N</text></svg>">
+    <link href="stylesheet.css" rel="stylesheet">
 </head>
 
-<body>    
-<h2>NeverNote</h2>
+<body>
+<div class="container">
 
-<div class="link">
-    <input type="button" value="Search" onclick="window.open('search.html')">
+    <header class="topbar">
+        <h1 class="logo"><span class="logo-badge">N</span><span class="logo-text">NeverNote</span></h1>
+        <a class="btn ghost" href="search.html">詳細検索</a>
+    </header>
+
+    <form action="/notes" method="post" enctype="multipart/form-data" target="frame" id="noteForm">
+        <div class="card">
+            <input type="text" id="name" name="name" placeholder="タグ（スペース区切りで複数可）" autocomplete="off">
+            <textarea id="contents" name="contents" placeholder="メモを入力..."></textarea>
+            <div class="toolbar">
+                <div class="notes-select">
+                    <label class="n1"><input type="radio" name="file" value="text/note1.txt" checked><span>note1</span></label>
+                    <label class="n2"><input type="radio" name="file" value="text/note2.txt"><span>note2</span></label>
+                    <label class="n3"><input type="radio" name="file" value="text/note3.txt"><span>note3</span></label>
+                </div>
+                <div class="actions">
+                    <input type="file" id="img" name="img_path" accept="image/*" hidden>
+                    <button type="button" class="btn ghost" id="pickImg">画像</button>
+                    <span class="img-name" id="imgName"></span>
+                    <button type="button" class="btn ghost" id="resetBtn">クリア</button>
+                    <button type="submit" class="btn primary">送信</button>
+                </div>
+            </div>
+        </div>
+    </form>
+
+    <iframe src="/notes" name="frame"></iframe>
+
 </div>
-</div>
 
+<script>
+    var img = document.getElementById('img');
+    var imgName = document.getElementById('imgName');
+    var contents = document.getElementById('contents');
 
-<form action="/notes" method="post" enctype="multipart/form-data" target="frame">
-    <div class="form">
-        Tag：<input type="text" id="name" name="name" size=35 value="">
-        Image：
-        <input type="file" id="img" name="img_path" accept="image/*" style="display:none" onchange="if(this.value != '') 
-                $('#check').prop('checked',true);">
-        <input type="button" value="select_files" onclick="$('#img').click();">    
-        <input type="checkbox" id="check" onclick="this.click()">
-        <input type="submit" id="submit" style="display:none">
-        <input type="button" value="exec" onclick="$('#submit').click(); $('#img').prop('value',null); $('#contents').prop('value',''); $('#check').prop('checked',false);">
-        <input type="button" value="reset" onclick="$('#img').prop('value',null); $('#contents').prop('value',''); $('#check').prop('checked',false);">
-    </div>
-    
-    <textarea id="contents" name="contents"></textarea>
-    
-    <div class="file">
-        Notes：
-        <input type="radio" name="file" value="text/note1.txt" checked="checked">note1
-        <input type="radio" name="file" value="text/note2.txt">note2
-        <input type="radio" name="file" value="text/note3.txt">note3
-        
-    </div>
-    
-</form>
+    document.getElementById('pickImg').onclick = function () { img.click(); };
+    img.onchange = function () {
+        imgName.textContent = img.files.length ? img.files[0].name : '';
+    };
 
-
-<iframe src="/notes" name="frame" height=700 width=900>
-</iframe>
-
-
+    function clearFields() {
+        contents.value = '';
+        img.value = '';
+        imgName.textContent = '';
+    }
+    document.getElementById('resetBtn').onclick = clearFields;
+    document.getElementById('noteForm').addEventListener('submit', function () {
+        setTimeout(clearFields, 100);
+    });
+</script>
 </body>
-</html>
-  
 
-    
+</html>
